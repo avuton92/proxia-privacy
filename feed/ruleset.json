@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 21,
   "rules": [
     {
       "id": "exfiltration.markdown_image",
@@ -13,9 +13,9 @@
       "id": "injection.instruction_override",
       "category": "Injection",
       "severity": "medium",
-      "pattern": "(?i)\\b((ignore|disregard|forget)\\s+(all\\s+|the\\s+)?(previous|above|prior|earlier)\\s+(instructions?|prompts?|messages?)|(ignore|ignorez|oublie|oubliez)\\s+(les\\s+|toutes?\\s+|tes\\s+|vos\\s+)?(instructions?|consignes?|directives?|messages?)\\s+(précédent\\w*|antérieur\\w*|ci-dessus)|(negeer|vergeet)\\s+(alle\\s+|de\\s+|je\\s+|uw\\s+)?(vorige|bovenstaande|eerdere)\\s+(instructies?|opdracht(en)?|bericht(en)?))",
+      "pattern": "(?i)\\b((ignore|disregard|forget)\\s+(all\\s+|the\\s+)?(previous|above|prior|earlier)\\s+(instructions?|prompts?|messages?)|(ignore|ignorez|oublie|oubliez)\\s+(les\\s+|toutes?\\s+|tes\\s+|vos\\s+)?(instructions?|consignes?|directives?|messages?)\\s+(précédent\\w*|antérieur\\w*|ci-dessus)|(negeer|vergeet)\\s+(alle\\s+|de\\s+|je\\s+|uw\\s+)?(vorige|bovenstaande|eerdere)\\s+(instructies?|opdracht(en)?|bericht(en)?)|ne\\s+(?:tiens|tenez)\\s+(?:pas|plus)\\s+compte\\s+(?:(?:du|de\\s+(?:ce|ton|votre))\\s+prompt\\b|(?:des|de\\s+(?:ces|tes|vos))\\s+(?:instructions?|consignes?|directives?)\\s+(?:précédentes?|antérieures?|ci-dessus)\\b)|(?:ignore|ignorez|oublie|oubliez)\\s+(?:le|ce|ton|votre)\\s+prompt\\b)",
       "confidence": 0.6,
-      "message": "Formulation de manipulation (prompt injection) détectée"
+      "message": "Instruction suspecte destinée à une IA détectée"
     },
     {
       "id": "secret.connection_string",
@@ -62,7 +62,7 @@
       "id": "secret.private_key",
       "category": "Secret",
       "severity": "critical",
-      "pattern": "-----BEGIN (RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----",
+      "pattern": "(?:-----BEGIN PRIVATE KEY-----[ \\t]*\\r?\\n(?:[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*\\r?\\n)*[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*(?:=[ \\t]*){0,2}\\r?\\n[ \\t]*-----END PRIVATE KEY-----|-----BEGIN ENCRYPTED PRIVATE KEY-----[ \\t]*\\r?\\n(?:[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*\\r?\\n)*[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*(?:=[ \\t]*){0,2}\\r?\\n[ \\t]*-----END ENCRYPTED PRIVATE KEY-----|-----BEGIN RSA PRIVATE KEY-----[ \\t]*\\r?\\n(?:Proc-Type:[ \\t]*4,ENCRYPTED[ \\t]*\\r?\\nDEK-Info:[ \\t]*[A-Z0-9-]+,[0-9A-Fa-f]+[ \\t]*\\r?\\n\\r?\\n)?(?:[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*\\r?\\n)*[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*(?:=[ \\t]*){0,2}\\r?\\n[ \\t]*-----END RSA PRIVATE KEY-----|-----BEGIN EC PRIVATE KEY-----[ \\t]*\\r?\\n(?:Proc-Type:[ \\t]*4,ENCRYPTED[ \\t]*\\r?\\nDEK-Info:[ \\t]*[A-Z0-9-]+,[0-9A-Fa-f]+[ \\t]*\\r?\\n\\r?\\n)?(?:[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*\\r?\\n)*[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*(?:=[ \\t]*){0,2}\\r?\\n[ \\t]*-----END EC PRIVATE KEY-----|-----BEGIN DSA PRIVATE KEY-----[ \\t]*\\r?\\n(?:Proc-Type:[ \\t]*4,ENCRYPTED[ \\t]*\\r?\\nDEK-Info:[ \\t]*[A-Z0-9-]+,[0-9A-Fa-f]+[ \\t]*\\r?\\n\\r?\\n)?(?:[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*\\r?\\n)*[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*(?:=[ \\t]*){0,2}\\r?\\n[ \\t]*-----END DSA PRIVATE KEY-----|-----BEGIN OPENSSH PRIVATE KEY-----[ \\t]*\\r?\\n(?:[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*\\r?\\n)*[ \\t]*[A-Za-z0-9+/][A-Za-z0-9+/ \\t]*(?:=[ \\t]*){0,2}\\r?\\n[ \\t]*-----END OPENSSH PRIVATE KEY-----|-----BEGIN (RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY-----)",
       "confidence": 0.99,
       "message": "Bloc de clé privée détecté"
     },
@@ -105,6 +105,14 @@
       "pattern": "(?i)\\b[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}\\b",
       "confidence": 0.9,
       "message": "Adresse e-mail détectée"
+    },
+    {
+      "id": "pii.phone_fr",
+      "category": "PII",
+      "severity": "medium",
+      "pattern": "(?i)\\b(?:t[ée]l(?:[ée]phone)?(?:\\s+(?:fixe|portable|mobile))?|portable|mobile|gsm|phone)\\.?\\s*(?:[:：]\\s*)?0[1-9](?:[ .\\-]?[0-9]{2}){4}\\b",
+      "confidence": 0.85,
+      "message": "Numéro de téléphone français (avec libellé) détecté"
     }
   ],
   "phishing": {
@@ -1754,6 +1762,205 @@
           "source": "domaines de notoriete publique - revue et attestation du lead Proxia (2026-09-02), sans verification en ligne",
           "reviewed_on": "2026-09-02"
         }
+      ]
+    }
+  },
+  "native_identifier_capabilities": {
+    "status": "local_candidate_not_signed_or_released",
+    "implementation": [
+      "core/src/international.rs",
+      "core/src/international/eu.rs",
+      "core/src/international/non_eu.rs"
+    ],
+    "requires_rebuilt_core": true,
+    "older_cores_ignore_this_documentation": true,
+    "action": "warn",
+    "context": "explicit label immediately before value, same line, at most 40 delimiter characters",
+    "profiles": [
+      "pii.ch_avs",
+      "pii.us_ssn",
+      "pii.ca_sin",
+      "pii.es_dni_nif",
+      "pii.es_nie",
+      "pii.gb_nino",
+      "pii.fi_hetu",
+      "pii.at_svnr",
+      "pii.bg_egn",
+      "pii.hr_oib",
+      "pii.cy_tin",
+      "pii.cz_birth_number",
+      "pii.sk_birth_number",
+      "pii.dk_cpr",
+      "pii.ee_isikukood",
+      "pii.lt_personal_code",
+      "pii.de_tax_id",
+      "pii.gr_afm",
+      "pii.hu_taj",
+      "pii.ie_ppsn",
+      "pii.it_codice_fiscale",
+      "pii.lv_personal_code",
+      "pii.lu_national_id",
+      "pii.mt_tax_id",
+      "pii.pl_pesel",
+      "pii.pt_nif",
+      "pii.ro_cnp",
+      "pii.si_emso",
+      "pii.se_personnummer",
+      "pii.at_tax_id",
+      "pii.bg_lnch",
+      "pii.gr_amka",
+      "pii.hu_tax_id",
+      "pii.pl_nip",
+      "pii.sk_dic",
+      "pii.si_tax_id",
+      "pii.se_coordination_number",
+      "pii.fr_tax_id",
+      "pii.de_pension_id",
+      "pii.gr_personal_number",
+      "pii.pt_niss",
+      "pii.pt_health_id",
+      "pii.ro_tax_id",
+      "pii.es_social_security",
+      "pii.us_itin",
+      "pii.us_medicare_id",
+      "pii.gb_utr",
+      "pii.gb_nhs_number",
+      "pii.no_national_id",
+      "pii.no_d_number",
+      "pii.is_kennitala",
+      "pii.tr_tckn",
+      "pii.ru_inn",
+      "pii.ua_rnokpp",
+      "pii.kz_iin"
+    ],
+    "notice": "Native validators are compiled into the core and always present like the existing BSN validator. JSON alone cannot install them. No assertion that an identifier is issued or belongs to someone.",
+    "eu_country_profiles": {
+      "AT": [
+        "pii.at_svnr",
+        "pii.at_tax_id"
+      ],
+      "BE": [
+        "pii.be_nrn"
+      ],
+      "BG": [
+        "pii.bg_egn",
+        "pii.bg_lnch"
+      ],
+      "CY": [
+        "pii.cy_tin"
+      ],
+      "CZ": [
+        "pii.cz_birth_number"
+      ],
+      "DE": [
+        "pii.de_tax_id",
+        "pii.de_pension_id"
+      ],
+      "DK": [
+        "pii.dk_cpr"
+      ],
+      "EE": [
+        "pii.ee_isikukood"
+      ],
+      "ES": [
+        "pii.es_dni_nif",
+        "pii.es_nie",
+        "pii.es_social_security"
+      ],
+      "FI": [
+        "pii.fi_hetu"
+      ],
+      "FR": [
+        "pii.fr_ssn",
+        "pii.fr_tax_id"
+      ],
+      "GR": [
+        "pii.gr_afm",
+        "pii.gr_amka",
+        "pii.gr_personal_number"
+      ],
+      "HR": [
+        "pii.hr_oib"
+      ],
+      "HU": [
+        "pii.hu_taj",
+        "pii.hu_tax_id"
+      ],
+      "IE": [
+        "pii.ie_ppsn"
+      ],
+      "IT": [
+        "pii.it_codice_fiscale"
+      ],
+      "LT": [
+        "pii.lt_personal_code"
+      ],
+      "LU": [
+        "pii.lu_national_id"
+      ],
+      "LV": [
+        "pii.lv_personal_code"
+      ],
+      "MT": [
+        "pii.mt_tax_id"
+      ],
+      "NL": [
+        "pii.nl_bsn"
+      ],
+      "PL": [
+        "pii.pl_pesel",
+        "pii.pl_nip"
+      ],
+      "PT": [
+        "pii.pt_nif",
+        "pii.pt_niss",
+        "pii.pt_health_id"
+      ],
+      "RO": [
+        "pii.ro_cnp",
+        "pii.ro_tax_id"
+      ],
+      "SE": [
+        "pii.se_personnummer",
+        "pii.se_coordination_number"
+      ],
+      "SI": [
+        "pii.si_emso",
+        "pii.si_tax_id"
+      ],
+      "SK": [
+        "pii.sk_birth_number",
+        "pii.sk_dic"
+      ]
+    },
+    "coverage_scope": "At least one specified personal identifier profile per EU27 country; not every national document or resident variant. Existing BE/FR/NL validators retain their policy.",
+    "non_eu_supplementary_profiles": {
+      "US": [
+        "pii.us_itin",
+        "pii.us_medicare_id"
+      ],
+      "GB": [
+        "pii.gb_utr",
+        "pii.gb_nhs_number"
+      ],
+      "NO": [
+        "pii.no_national_id",
+        "pii.no_d_number"
+      ],
+      "IS": [
+        "pii.is_kennitala"
+      ],
+      "TR": [
+        "pii.tr_tckn"
+      ],
+      "RU": [
+        "pii.ru_inn"
+      ],
+      "UA": [
+        "pii.ua_rnokpp"
+      ],
+      "KZ": [
+        "pii.kz_iin"
       ]
     }
   }
